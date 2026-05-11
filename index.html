@@ -680,11 +680,11 @@
       </div>
       <div class="mechanic-item">
         <span class="mech-num">M-03</span>
-        <div class="mech-body"><strong>Simultaneous exit condition.</strong> Both characters must reach the level exit at the same time for the level to clear. One arriving early must wait — and waiting is dangerous.</div>
+        <div class="mech-body"><strong>Lock-in exit condition.</strong> When a character reaches the exit zone, they do not clear the level automatically. Instead, pressing Up/W triggers a "lock-in" — the character enters a holding phase and is removed from shared input entirely. The other character is now free to navigate solo with no time limit, no risk of accidentally pulling the locked character away. Both must lock in to clear the level. <em style="color:#639922;">Replaces the simultaneous arrival requirement, which proved frustrating in practice: shared input makes it impossible to hold position at the exit while moving the other character toward it.</em></div>
       </div>
       <div class="mechanic-item">
         <span class="mech-num">M-04</span>
-        <div class="mech-body"><strong>Decouple ability (3-second window).</strong> Hold a dedicated key to temporarily decouple Player 2 from the shared input. Player 2 freezes in place while Player 1 acts freely. Re-syncs after 3 seconds. One use per checkpoint.</div>
+        <div class="mech-body"><strong>Decouple ability (mid-puzzle tool).</strong> Hold a dedicated key to temporarily freeze Player 2 in place while Player 1 acts freely — and vice versa. 3-second window. One use per checkpoint. Distinct from the lock-in mechanic: decouple is a puzzle tool for setting up objects; lock-in is a permanent exit commitment. A character that has locked in cannot be decoupled back out.</div>
       </div>
       <div class="mechanic-item">
         <span class="mech-num">M-05</span>
@@ -1000,6 +1000,105 @@
 
     <div class="callout" style="margin-top:16px;">
       <p><strong>Sound design tip:</strong> Real world uses warm reverb. Mirror world uses the same audio clips but pitch-shifted down and slightly reversed. One audio mixer, two snapshots. Free to implement, immediately communicates "wrong world."</p>
+    </div>
+  </div>
+
+</div>
+
+  <!-- 08 VISUAL DIRECTION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <div class="section-title">Visual direction</div>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="narrative-split">
+      <div class="narrative-card nc-real">
+        <div class="nc-tag">Player 1 — The Lie</div>
+        <div class="nc-name">Soft Constructivism</div>
+        <div class="nc-body">Warm ambient lighting. Rounded platform edges. Muted pastels with carefully chosen accent colors. Everything looks considered and intentional — because it was designed to deceive. Think: a museum that was built to hide something.</div>
+        <div class="nc-traits">
+          <div class="trait">→ Color palette: warm ivory, dusty blue, soft gold</div>
+          <div class="trait">→ Platforms: smooth, rounded rect geometry</div>
+          <div class="trait">→ Typography: clean serif, centered, calm</div>
+          <div class="trait">→ Lighting: diffuse, no harsh shadows</div>
+          <div class="trait">→ Phantom platforms: render at 70% opacity, barely different — the lie is subtle</div>
+        </div>
+      </div>
+
+      <div class="narrative-card nc-mirror">
+        <div class="nc-tag">Player 2 — The Truth</div>
+        <div class="nc-name">Brutalism</div>
+        <div class="nc-body">Heavy, unpolished, confrontational. Raw concrete-texture geometry. Stark black-and-white contrast with hard-edged color blocks. No softening, no lighting warmth. The ugly truth has no interest in making you comfortable.</div>
+        <div class="nc-traits">
+          <div class="trait">→ Color palette: near-black, raw white, acid yellow accent</div>
+          <div class="trait">→ Platforms: thick, heavy rectangular blocks — no rounding</div>
+          <div class="trait">→ Typography: uppercase, condensed, aggressive weight</div>
+          <div class="trait">→ Lighting: stark, directional — harsh shadows only</div>
+          <div class="trait">→ Texture: visible grid, noise, scan-line overlays</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px;">
+      <p><strong>The contrast is the message.</strong> Players should feel the difference between worlds viscerally — not just mechanically. The polished world should feel <em>unsettling in its perfection</em>. The brutalist world should feel <em>honest in its harshness</em>. Every visual choice reinforces: one is designed for you, one is designed to be real.</p>
+    </div>
+
+    <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+      <div class="tech-card">
+        <div class="tech-label">Shader approach</div>
+        <div class="tech-val">Two URP 2D profiles</div>
+        <div class="tech-note">Real world: Bloom + soft shadow caster. Mirror world: no bloom, high-contrast post-process, scanline overlay shader.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Box visual treatment</div>
+        <div class="tech-val">Dual sprite sets</div>
+        <div class="tech-note">Each box type has two sprites — a polished version for real world, a raw block-art version for mirror. Color is the only shared identifier.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Transition effect</div>
+        <div class="tech-val">Level 5 bleed</div>
+        <div class="tech-note">In the finale, the brutalist geometry visually "tears through" the polished world. Achieved with a mask shader that expands over the screen.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 09 UI & MENUS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <div class="section-title">UI &amp; menus</div>
+      <div class="section-line"></div>
+    </div>
+
+    <p>The UI is not exempt from the theme. The menus themselves demonstrate the gap between the polished surface and the raw system underneath — before the player has even started the game.</p>
+
+    <div class="mechanic-list">
+      <div class="mechanic-item">
+        <span class="mech-num">U-01</span>
+        <div class="mech-body"><strong>Start screen — dual layer.</strong> On load, the screen shows a clean, minimal title in the style of Player 1's world: soft background, centered "REFRACT" in warm serif. After 2 seconds, a horizontal glitch line tears across the screen — beneath it, the terminal appears. The polished layer is literally ripped open to reveal the system underneath.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">U-02</span>
+        <div class="mech-body"><strong>Terminal-style navigation.</strong> The main menu is a command-line interface in the Mirror world aesthetic — monospaced font, black background, blinking cursor. Options appear as typed-out commands: <code style="background:#1a1a2e;color:#a6e3a1;padding:1px 6px;border-radius:3px;font-size:12px;">run game.exe</code>, <code style="background:#1a1a2e;color:#a6e3a1;padding:1px 6px;border-radius:3px;font-size:12px;">load checkpoint</code>, <code style="background:#1a1a2e;color:#a6e3a1;padding:1px 6px;border-radius:3px;font-size:12px;">quit</code>. Player navigates with arrow keys and confirms with Enter — or simply clicks.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">U-03</span>
+        <div class="mech-body"><strong>Easter egg — hidden shell commands.</strong> The terminal accepts undocumented inputs. Typing <code style="background:#1a1a2e;color:#a6e3a1;padding:1px 6px;border-radius:3px;font-size:12px;">help</code> returns: <em>"No help available. Figure it out."</em> Typing <code style="background:#1a1a2e;color:#a6e3a1;padding:1px 6px;border-radius:3px;font-size:12px;">truth</code> briefly flashes all phantom platforms in the real world before the game starts. Typing <code style="background:#1a1a2e;color:#a6e3a1;padding:1px 6px;border-radius:3px;font-size:12px;">lie</code> inverts the color profiles of both worlds for that session.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">U-04</span>
+        <div class="mech-body"><strong>In-game HUD — minimal split.</strong> No health bars, no score. Only: a decouple cooldown indicator (shown as a decaying progress bar on the dividing line between worlds), and the lock-in status of each character (a small icon at the exit zone that fills when a character locks in). The HUD lives on the divider — the line between worlds carries the UI.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">U-05</span>
+        <div class="mech-body"><strong>Death screen — system error.</strong> When either player dies, the screen doesn't show a generic "You Died." It shows a brutalist error card in the Mirror world style: bold uppercase <strong>PROCESS TERMINATED</strong>, the cause of death listed like a crash log (<em>collision with hazard at x:142 y:88</em>), and a single prompt: <code style="background:#1a1a2e;color:#f38ba8;padding:1px 6px;border-radius:3px;font-size:12px;">restart from checkpoint? [Y/N]</code>. Cohesive with the terminal theme.</div>
+      </div>
+    </div>
+
+    <div class="callout real-callout" style="margin-top:16px;">
+      <p><strong>Design rule:</strong> All UI that belongs to the "system" (menus, death screens, errors) uses the Mirror world brutalist aesthetic. All UI that belongs to the "experience" (in-world decorations, signage) uses the Real world polished aesthetic. The player subconsciously learns: <em>the system tells the truth, the world lies.</em></p>
     </div>
   </div>
 
