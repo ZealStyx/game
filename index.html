@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refract — Game Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --real: #378ADD;
+    --real-light: #E6F1FB;
+    --real-dark: #0C447C;
+    --mirror: #7F77DD;
+    --mirror-light: #EEEDFE;
+    --mirror-dark: #3C3489;
+    --ink: #0f0f12;
+    --ink2: #2a2a35;
+    --muted: #6b6b7a;
+    --surface: #f7f7f9;
+    --border: #e2e2ea;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* COVER */
+  .cover {
+    background: var(--ink);
+    color: white;
+    padding: 72px 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    width: 1px;
+    height: 100%;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .cover-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .cover-split {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 0;
+    align-items: start;
+  }
+
+  .cover-divider {
+    background: rgba(255,255,255,0.1);
+    align-self: stretch;
+  }
+
+  .cover-world {
+    padding: 0 32px;
+  }
+
+  .cover-world:first-child { padding-left: 0; }
+  .cover-world:last-child { padding-right: 0; }
+
+  .world-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+
+  .tag-real { background: rgba(55,138,221,0.2); color: #85B7EB; }
+  .tag-mirror { background: rgba(127,119,221,0.2); color: #AFA9EC; }
+
+  .world-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .world-headline .lie { color: #E24B4A; }
+  .world-headline .truth { color: #1D9E75; }
+
+  .world-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+  }
+
+  .cover-title-block {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .game-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .game-title .r { color: var(--real); }
+  .game-title .m { color: var(--mirror); }
+
+  .cover-meta {
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    line-height: 1.9;
+  }
+
+  .tagline {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 8px;
+    font-style: italic;
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+  }
+
+  /* BODY */
+  .body {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 56px 60px;
+  }
+
+  .section {
+    margin-bottom: 52px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    min-width: 28px;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  p { color: var(--ink2); margin-bottom: 12px; line-height: 1.75; }
+  p:last-child { margin-bottom: 0; }
+
+  .callout {
+    border-left: 3px solid var(--mirror);
+    padding: 14px 18px;
+    background: var(--mirror-light);
+    border-radius: 0 6px 6px 0;
+    margin: 20px 0;
+  }
+
+  .callout p { color: var(--mirror-dark); margin: 0; font-size: 13px; }
+  .callout strong { font-weight: 500; }
+
+  .callout.real-callout {
+    border-left-color: var(--real);
+    background: var(--real-light);
+  }
+  .callout.real-callout p { color: var(--real-dark); }
+
+  /* NARRATIVE SPLIT */
+  .narrative-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .narrative-card {
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .nc-real { background: var(--real-light); }
+  .nc-mirror { background: var(--mirror-light); }
+
+  .nc-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .nc-real .nc-tag { color: var(--real); }
+  .nc-mirror .nc-tag { color: var(--mirror); }
+
+  .nc-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .nc-real .nc-name { color: var(--real-dark); }
+  .nc-mirror .nc-name { color: var(--mirror-dark); }
+
+  .nc-body {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .nc-real .nc-body { color: #185FA5; }
+  .nc-mirror .nc-body { color: #534AB7; }
+
+  .nc-traits {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .trait {
+    font-size: 11px;
+    padding: 2px 0;
+  }
+
+  .nc-real .trait { color: var(--real-dark); }
+  .nc-mirror .trait { color: var(--mirror-dark); }
+
+  /* BOX TABLE */
+  .box-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .box-row {
+    display: grid;
+    grid-template-columns: 44px 130px 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    align-items: stretch;
+  }
+
+  .box-swatch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .box-swatch-inner {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+  }
+
+  .box-name-cell {
+    padding: 12px 14px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .box-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .box-type {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .box-world {
+    padding: 12px 14px;
+    border-right: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .box-world:last-child { border-right: none; }
+
+  .box-world-label {
+    font-size: 9px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .lbl-real { color: var(--real); }
+  .lbl-mirror { color: var(--mirror); }
+
+  .box-world-desc { color: var(--ink2); line-height: 1.5; }
+
+  .box-note {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 3px;
+  }
+
+  /* MECHANIC LIST */
+  .mechanic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .mechanic-item {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .mech-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+
+  .mech-body { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+  .mech-body strong { color: var(--ink); font-weight: 500; }
+
+  /* LEVEL PROGRESSION */
+  .level-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .level-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+  }
+
+  .level-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .level-num { font-size: 18px; font-weight: 500; }
+
+  .level-body {
+    padding: 12px 16px;
+    border-left: 1px solid var(--border);
+  }
+
+  .level-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .level-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .level-introduces { font-size: 11px; margin-top: 5px; }
+
+  /* SCOPE */
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .scope-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .scope-day {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .scope-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .scope-tasks { list-style: none; }
+  .scope-tasks li {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 2px 0;
+    padding-left: 14px;
+    position: relative;
+  }
+  .scope-tasks li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--border);
+  }
+
+  /* OPENING QUOTE */
+  .opening-quote {
+    background: var(--ink);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+
+  .oq-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: white;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .oq-attr {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* TECH */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .tech-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .tech-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .tech-val {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .tech-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* FOOTER */
+  .footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.3);
+    padding: 24px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-title { color: rgba(255,255,255,0.6); }
+
+  @media print {
+    body { background: white; }
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-label">SIKAPtala 2026 — National CS &amp; IT Competition · Game Jam · GDD v1.0</div>
+
+  <div class="cover-split">
+    <div class="cover-world">
+      <span class="world-tag tag-real">Player 1</span>
+      <div class="world-headline">Sees <span class="lie">the lie</span>.<br>Plays right-side up.</div>
+      <div class="world-desc">The world looks clean, orderly, beautiful — but not everything that renders is real. Some platforms are ghosts. Some walls are paintings. The truth is hidden behind a convincing surface.</div>
+    </div>
+
+    <div class="cover-divider"></div>
+
+    <div class="cover-world">
+      <span class="world-tag tag-mirror">Player 2</span>
+      <div class="world-headline">Sees <span class="truth">the truth</span>.<br>Plays upside down.</div>
+      <div class="world-desc">The world is raw, fragmented, broken — but what you see is what is. Every solid surface is genuinely solid. Every gap is a real gap. Knowledge comes at the cost of comfort.</div>
+    </div>
+  </div>
+
+  <div class="cover-title-block">
+    <div>
+      <div class="game-title"><span class="r">Re</span><span class="m">fra</span><span style="color:white;">ct</span></div>
+      <div class="tagline">"We don't see things as they are. We see them as we are."</div>
+    </div>
+    <div class="cover-meta">
+      <div>Genre: 2D Puzzle Platformer</div>
+      <div>Engine: Unity 2022 LTS</div>
+      <div>Team size: 1–3</div>
+      <div>Target scope: 3-day jam</div>
+      <div style="margin-top:8px;color:rgba(255,255,255,0.15);">GDD drafted for SIKAPtala 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body">
+
+  <!-- 01 CONCEPT -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <div class="section-title">Concept</div>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="opening-quote">
+      <div class="oq-text">"Don't make Player 1 run normally and Player 2 run upside down.<br>Make Player 1 see the lie — and Player 2 see the truth, but play upside down."</div>
+      <div class="oq-attr">Core design directive</div>
+    </div>
+
+    <p>Refract is a 2D cooperative puzzle platformer where a single player controls two characters simultaneously — one in a constructed, polished world (The Lie), and one in the raw, inverted reality beneath it (The Truth). Both characters share movement inputs but experience opposing physics and visual realities.</p>
+
+    <p>The theme — <em>"We Don't See Things as They Are"</em> — is not just a backdrop. It is the mechanic. The player must learn to distrust what looks right, trust what looks wrong, and use both perspectives to navigate puzzles neither character could solve alone.</p>
+
+    <div class="callout">
+      <p><strong>Elevator pitch:</strong> One input. Two realities. Everything you see in one world is a potential lie in the other. Solve puzzles by reconciling what is shown with what is real.</p>
+    </div>
+  </div>
+
+  <!-- 02 NARRATIVE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <div class="section-title">Narrative framing</div>
+      <div class="section-line"></div>
+    </div>
+
+    <p>No explicit story cutscenes. The world communicates the narrative through environmental contrast. The two worlds are not separate dimensions — they are two readings of the same space: one filtered, one raw.</p>
+
+    <div class="narrative-split">
+      <div class="narrative-card nc-real">
+        <div class="nc-tag">Player 1 — The Lie</div>
+        <div class="nc-name">The Constructed World</div>
+        <div class="nc-body">A pristine, art-directed environment. Warm lighting. Clean geometry. Platforms look solid. Doors look openable. Everything is beautiful — and deliberately misleading.</div>
+        <div class="nc-traits">
+          <div class="trait">✗ Some platforms are phantom (visual only)</div>
+          <div class="trait">✗ Some walls block nothing</div>
+          <div class="trait">✗ Hazards are hidden behind decoration</div>
+          <div class="trait">✓ Normal gravity (down)</div>
+          <div class="trait">✓ Familiar controls</div>
+        </div>
+      </div>
+
+      <div class="narrative-card nc-mirror">
+        <div class="nc-tag">Player 2 — The Truth</div>
+        <div class="nc-name">The Raw World</div>
+        <div class="nc-body">A fragmented, glitched environment. No polish. Solid objects are visually rough but functionally reliable. What you see is genuinely what is there.</div>
+        <div class="nc-traits">
+          <div class="trait">✓ All solid surfaces are actually solid</div>
+          <div class="trait">✓ All gaps are real gaps</div>
+          <div class="trait">✓ Hazards are visible and honest</div>
+          <div class="trait">✗ Gravity is flipped (up)</div>
+          <div class="trait">✗ Spatial logic is inverted</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout real-callout">
+      <p><strong>Opening screen text (no tutorial):</strong> "Two of you. One set of controls. One world is lying. The other is just harder to live in." — then gameplay begins immediately.</p>
+    </div>
+  </div>
+
+  <!-- 03 CORE MECHANICS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <div class="section-title">Core mechanics</div>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="mechanic-list">
+      <div class="mechanic-item">
+        <span class="mech-num">M-01</span>
+        <div class="mech-body"><strong>Shared input, opposing physics.</strong> A/D or arrow keys move both characters. Player 1 moves normally. Player 2's X input is inverted (left = right). Player 1 jumps down, Player 2 jumps up. Both use the same button.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">M-02</span>
+        <div class="mech-body"><strong>Split-screen display.</strong> Screen is divided horizontally — top half shows Player 1's world, bottom half shows Player 2's. Players see both worlds at all times and must read both simultaneously.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">M-03</span>
+        <div class="mech-body"><strong>Simultaneous exit condition.</strong> Both characters must reach the level exit at the same time for the level to clear. One arriving early must wait — and waiting is dangerous.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">M-04</span>
+        <div class="mech-body"><strong>Decouple ability (3-second window).</strong> Hold a dedicated key to temporarily decouple Player 2 from the shared input. Player 2 freezes in place while Player 1 acts freely. Re-syncs after 3 seconds. One use per checkpoint.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">M-05</span>
+        <div class="mech-body"><strong>Colored box interaction.</strong> Boxes are the primary puzzle objects. Their color defines how they behave across the two worlds. Player 1 pushes boxes in the real world — their mirror behavior is determined by box type.</div>
+      </div>
+      <div class="mechanic-item">
+        <span class="mech-num">M-06</span>
+        <div class="mech-body"><strong>Death resets to checkpoint.</strong> Either player dying resets both to the last checkpoint. No split deaths — both characters are treated as one entity. This forces the player to protect both at all times.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 BOX TYPES -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <div class="section-title">Box types &amp; behaviors</div>
+      <div class="section-line"></div>
+    </div>
+
+    <p>Boxes are the core puzzle object. Each color defines a distinct cross-world relationship. Introduced progressively — one new type per level group.</p>
+
+    <div class="box-grid">
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#378ADD;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Blue</div>
+          <div class="box-type">Sync</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Moves normally when pushed.</div>
+          <div class="box-note">Tutorial object. Builds intuition.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Copies position exactly — same direction, same distance.</div>
+        </div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#E24B4A;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Red</div>
+          <div class="box-type">X Flip</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Moves normally when pushed right or left.</div>
+          <div class="box-note">Introduced level 2.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Horizontal movement is inverted. Pushing right sends mirror box left.</div>
+        </div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#639922;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Green</div>
+          <div class="box-type">Real only</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Fully solid. Player 1 can stand on it and push it.</div>
+          <div class="box-note">Introduced level 2.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Rendered as a ghost — visible but no collision. Player 2 falls through it.</div>
+        </div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#7F77DD;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Purple</div>
+          <div class="box-type">Y Flip</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Resting on the floor. Push it to reposition vertically.</div>
+          <div class="box-note">Introduced level 3.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Position is Y-reflected around world center. Low in real = near ceiling in mirror. Acts as a lever.</div>
+        </div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#BA7517;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Amber</div>
+          <div class="box-type">Delayed</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Moves immediately when pushed.</div>
+          <div class="box-note">Introduced level 4.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Mirrors real position with a 1.5-second lag. Mid-travel position creates timing puzzles.</div>
+        </div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#D4537E;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Pink</div>
+          <div class="box-type">Hazard flip</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Harmless solid platform. Player 1 can stand on it freely.</div>
+          <div class="box-note">Introduced level 4.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Becomes lethal on contact. Player 2 must dodge it while Player 1 uses it as a platform.</div>
+        </div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-swatch"><div class="box-swatch-inner" style="background:#1D9E75;"></div></div>
+        <div class="box-name-cell">
+          <div class="box-name">Teal</div>
+          <div class="box-type">Weight anchor</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-real">Real world</div>
+          <div class="box-world-desc">Immovable when only one character stands on it.</div>
+          <div class="box-note">Introduced level 5.</div>
+        </div>
+        <div class="box-world">
+          <div class="box-world-label lbl-mirror">Mirror world</div>
+          <div class="box-world-desc">Also immovable alone. Only unlocks and becomes pushable when both players stand on their respective version simultaneously.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 05 LEVEL PROGRESSION -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <div class="section-title">Level progression</div>
+      <div class="section-line"></div>
+    </div>
+
+    <p>5 levels for jam scope. Each level introduces one new element and builds on all prior ones. Difficulty curve is cognitive, not twitch-based.</p>
+
+    <div class="level-list">
+
+      <div class="level-item">
+        <div class="level-badge" style="background:#E6F1FB;color:#185FA5;">
+          <div class="level-num">01</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.08em;">INTRO</div>
+        </div>
+        <div class="level-body">
+          <div class="level-name">The Gap Between</div>
+          <div class="level-desc">No boxes. Pure movement tutorial. Player learns that jumping in real goes up, jumping in mirror goes down. A simple gap exists in both worlds — but offset. The player must time movement to cross both simultaneously.</div>
+          <div class="level-introduces" style="color:#185FA5;">Introduces: shared input · opposing gravity · split-screen reading</div>
+        </div>
+      </div>
+
+      <div class="level-item">
+        <div class="level-badge" style="background:#E1F5EE;color:#0F6E56;">
+          <div class="level-num">02</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.08em;">BASIC</div>
+        </div>
+        <div class="level-body">
+          <div class="level-name">Something Doesn't Add Up</div>
+          <div class="level-desc">First Blue box (synced). Player 1 must push it onto a pressure plate to open a door in both worlds. Then: a Green box appears — Player 1 rides it as a lift but Player 2 falls straight through. Realization: not all objects are equal.</div>
+          <div class="level-introduces" style="color:#0F6E56;">Introduces: Blue box · Green box · pressure plates</div>
+        </div>
+      </div>
+
+      <div class="level-item">
+        <div class="level-badge" style="background:#EEEDFE;color:#534AB7;">
+          <div class="level-num">03</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.08em;">TWIST</div>
+        </div>
+        <div class="level-body">
+          <div class="level-name">The Wrong Direction</div>
+          <div class="level-desc">Red box introduced. Player pushes the Red box right to bridge a gap — but it goes left in mirror, opening a path for Player 2 instead. The solution requires pushing the "wrong" direction from Player 1's perspective. Decouple ability introduced here.</div>
+          <div class="level-introduces" style="color:#534AB7;">Introduces: Red box · decouple ability · intent vs outcome</div>
+        </div>
+      </div>
+
+      <div class="level-item">
+        <div class="level-badge" style="background:#FAEEDA;color:#854F0B;">
+          <div class="level-num">04</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.08em;">TENSION</div>
+        </div>
+        <div class="level-body">
+          <div class="level-name">Friendly Fire</div>
+          <div class="level-desc">Pink and Amber boxes together. Player 1 must use a Pink box as a platform while Player 2 must dodge it (it's lethal in mirror). Meanwhile an Amber box needs to be timed precisely — push it in real, wait 1.5s for mirror position to catch up before jumping.</div>
+          <div class="level-introduces" style="color:#854F0B;">Introduces: Pink box · Amber box · risk/reward timing</div>
+        </div>
+      </div>
+
+      <div class="level-item">
+        <div class="level-badge" style="background:#FCF0E0;color:#993C1D;">
+          <div class="level-num">05</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.08em;">FINALE</div>
+        </div>
+        <div class="level-body">
+          <div class="level-name">What You Made Together</div>
+          <div class="level-desc">All box types present. Teal anchor box introduced — requires both players to stand on it simultaneously to unlock. Final room: a large open space where the "clean" real world and the "raw" mirror world visually bleed into each other. The walls between worlds dissolve. Both exits are the same door.</div>
+          <div class="level-introduces" style="color:#993C1D;">Introduces: Teal box · visual narrative payoff · all prior mechanics combined</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 06 TECH -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <div class="section-title">Technical notes (Unity 2D)</div>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-label">Rendering</div>
+        <div class="tech-val">Two Camera components</div>
+        <div class="tech-note">Top = Real world. Bottom = Mirror world. Mirror camera uses transform.localScale.y = -1 for flip. Each camera renders its own culling layer.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Physics</div>
+        <div class="tech-val">Dual Rigidbody2D</div>
+        <div class="tech-note">Player 1: gravityScale = 1 (normal). Player 2: gravityScale = -1 (flipped). No custom solver needed.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Layer separation</div>
+        <div class="tech-val">Physics2D layer matrix</div>
+        <div class="tech-note">"RealOnly" and "MirrorOnly" layers. Physics2D.IgnoreLayerCollision() enforces which player collides with which objects.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Input</div>
+        <div class="tech-val">Unity Input System</div>
+        <div class="tech-note">Single action map feeds both characters. Mirror X-input multiplied by -1. Decouple: coroutine timer pauses mirror input for 3s.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Box system</div>
+        <div class="tech-val">BoxBehavior.cs + BoxType enum</div>
+        <div class="tech-note">Each box type overrides mirrorPosition and mirrorCollision in FixedUpdate. Dual GameObjects (one per world) linked by MirrorObject.cs.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-label">Level format</div>
+        <div class="tech-val">Two Tilemaps per scene</div>
+        <div class="tech-note">RealGrid and MirrorGrid. Separate composite colliders. Designer builds both layouts in scene view side by side.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 SCOPE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <div class="section-title">3-day jam schedule</div>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="scope-grid">
+      <div class="scope-card">
+        <div class="scope-day">Day 1 — Systems</div>
+        <div class="scope-title">Build the engine</div>
+        <ul class="scope-tasks">
+          <li>Split-screen camera rig</li>
+          <li>Shared input + inverted movement</li>
+          <li>Dual physics (gravity flip)</li>
+          <li>Decouple ability + timer UI</li>
+          <li>BoxBehavior.cs framework</li>
+          <li>Blue + Red box types</li>
+          <li>Death + checkpoint reset</li>
+        </ul>
+      </div>
+      <div class="scope-card">
+        <div class="scope-day">Day 2 — Content</div>
+        <div class="scope-title">Build the levels</div>
+        <ul class="scope-tasks">
+          <li>Remaining box types (Green, Purple, Amber, Pink, Teal)</li>
+          <li>Level 1 — movement tutorial</li>
+          <li>Level 2 — first boxes</li>
+          <li>Level 3 — decouple + Red</li>
+          <li>Level 4 — timing tension</li>
+          <li>Level 5 — finale</li>
+          <li>Exit / win condition</li>
+        </ul>
+      </div>
+      <div class="scope-card">
+        <div class="scope-day">Day 3 — Polish</div>
+        <div class="scope-title">Make it feel right</div>
+        <ul class="scope-tasks">
+          <li>Visual art pass — both worlds</li>
+          <li>Sound design (world-split audio)</li>
+          <li>Opening screen text</li>
+          <li>Box color VFX on interaction</li>
+          <li>Playtesting + level tuning</li>
+          <li>WebGL build + itch.io upload</li>
+          <li>Trailer / screenshot capture</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px;">
+      <p><strong>Sound design tip:</strong> Real world uses warm reverb. Mirror world uses the same audio clips but pitch-shifted down and slightly reversed. One audio mixer, two snapshots. Free to implement, immediately communicates "wrong world."</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span class="footer-title">Refract — Game Design Document v1.0</span>
+  <span>SIKAPtala 2026 · Theme: "We Don't See Things as They Are"</span>
+</div>
+
+</body>
+</html>
